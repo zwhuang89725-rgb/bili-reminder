@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --color-warm-50: #F4F2EE;
+  --color-warm-100: #EDE9E4;
+  --color-warm-200: #E0DCD6;
+  --color-warm-300: #D6D0C8;
+  --color-warm-400: #C4B8A8;
+  --color-warm-500: #9A8E80;
+  --color-warm-600: #8A8075;
+  --color-warm-700: #7A7268;
+  --color-warm-800: #3D3935;
+  --color-warm-900: #2D2926;
+  --color-accent: #8A8075;
+}
+
+body {
+  font-family: -apple-system, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}

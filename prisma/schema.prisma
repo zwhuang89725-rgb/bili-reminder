@@ -1,0 +1,150 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  password  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  accounts         BilibiliAccount[]
+  videos           Video[]
+  followedCreators FollowedCreator[]
+  reminderLogs     ReminderLog[]
+  accountsAuth     Account[]
+  sessions         Session[]
+}
+
+model BilibiliAccount {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  user              User     @relation(fields: [userId], references: [id])
+  mid               String
+  nickname          String?
+  avatar            String?
+  sessdataEncrypted String
+  biliJctEncrypted  String?
+  buvid3Encrypted   String?
+  lastSyncAt        DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  favoriteFolders FavoriteFolder[]
+}
+
+model FavoriteFolder {
+  id                String   @id @default(cuid())
+  bilibiliAccountId String
+  account           BilibiliAccount @relation(fields: [bilibiliAccountId], references: [id])
+  folderId          String
+  title             String
+  cover             String?
+  videoCount        Int      @default(0)
+  lastSyncAt        DateTime?
+  createdAt         DateTime @default(now())
+
+  videos Video[]
+}
+
+model Video {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id])
+  bilibiliAccountId String?
+  folderId          String?
+  folder            FavoriteFolder? @relation(fields: [folderId], references: [id])
+  bvid              String
+  aid               String?
+  title             String
+  cover             String?
+  duration          Int
+  creatorName       String
+  creatorMid        String
+  source            String   @default("favorite")
+  collectedAt       DateTime
+  status            String   @default("unwatched")
+  subtitleText      String?
+  aiSummary         String?
+  summaryStatus     String   @default("pending")
+  summaryGeneratedAt DateTime?
+  isWorthWatching   Boolean?
+  notes             String?
+  userRating        Int?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  reminderLogs ReminderLog[]
+  summaryQueue SummaryQueue?
+}
+
+model FollowedCreator {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id])
+  bilibiliAccountId String?
+  mid               String
+  name              String
+  avatar            String?
+  followedAt        DateTime
+  lastCheckedAt     DateTime?
+  status            String   @default("active")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model ReminderLog {
+  id      String   @id @default(cuid())
+  userId  String
+  user    User     @relation(fields: [userId], references: [id])
+  videoId String?
+  video   Video?   @relation(fields: [videoId], references: [id])
+  type    String
+  message String
+  read    Boolean  @default(false)
+  sentAt  DateTime @default(now())
+}
+
+model SummaryQueue {
+  id         String   @id @default(cuid())
+  videoId    String   @unique
+  video      Video    @relation(fields: [videoId], references: [id])
+  priority   Int      @default(5)
+  retryCount Int      @default(0)
+  status     String   @default("pending")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  user              User    @relation(fields: [userId], references: [id])
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  expires      DateTime
+}
